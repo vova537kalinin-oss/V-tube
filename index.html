@@ -3,154 +3,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>V-Tube Platform | Вова Dev</title>
+    <title>V-Tube Pro</title>
     <style>
         :root {
-            --bg-color: #0f0f0f;
+            --bg: #0f0f0f;
             --card-bg: #1e1e1e;
-            --text-color: #f1f1f1;
-            --accent-color: #ff0000;
-            --hover-color: #3f3f3f;
+            --text: #f1f1f1;
+            --accent: #ff0000;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
             margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            overflow-x: hidden;
         }
 
         /* Шапка */
         header {
-            width: 100%;
-            background-color: var(--bg-color);
-            padding: 20px 0;
             position: sticky;
             top: 0;
-            z-index: 1000;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            background: var(--bg);
+            padding: 15px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            z-index: 100;
+            border-bottom: 1px solid #333;
         }
 
-        .search-box {
-            display: flex;
-            width: 90%;
-            max-width: 600px;
-            margin-bottom: 20px;
-        }
-
+        .search-box { display: flex; width: 90%; max-width: 500px; margin-bottom: 15px; }
         input {
-            flex: 1;
-            padding: 12px 20px;
-            border-radius: 40px 0 0 40px;
-            border: 1px solid #333;
-            background: #121212;
-            color: white;
-            font-size: 16px;
-            outline: none;
+            flex: 1; padding: 10px 20px; border-radius: 20px 0 0 20px;
+            border: 1px solid #333; background: #000; color: #fff;
+        }
+        button#search-btn {
+            padding: 10px 20px; border-radius: 0 20px 20px 0;
+            border: none; background: #333; color: #fff; cursor: pointer;
         }
 
-        input:focus {
-            border-color: #1a73e8;
-        }
-
-        #search-btn {
-            padding: 0 25px;
-            border-radius: 0 40px 40px 0;
-            border: none;
-            background: #333;
-            color: white;
-            cursor: pointer;
-            font-size: 18px;
-            transition: 0.2s;
-        }
-
-        #search-btn:hover {
-            background: #444;
-        }
-
-        /* Вкладки */
-        .tabs {
-            display: flex;
-            gap: 12px;
-            overflow-x: auto;
-            width: 90%;
-            padding-bottom: 5px;
-            scrollbar-width: none; /* Скрыть скролл в Firefox */
-        }
-
-        .tabs::-webkit-scrollbar { display: none; } /* Скрыть скролл в Chrome */
-
+        .tabs { display: flex; gap: 10px; overflow-x: auto; width: 95%; padding-bottom: 5px; }
         .tab {
-            background: var(--card-bg);
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            white-space: nowrap;
-            font-size: 14px;
-            border: 1px solid transparent;
-            transition: 0.3s;
+            background: #272727; padding: 7px 15px; border-radius: 8px;
+            cursor: pointer; white-space: nowrap; font-size: 14px;
         }
-
-        .tab:hover { background: var(--hover-color); }
-        .tab.active {
-            background: white;
-            color: black;
-            font-weight: bold;
-        }
+        .tab.active { background: #fff; color: #000; }
 
         /* Сетка видео */
         .video-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 25px;
-            width: 95%;
-            padding: 30px 0;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px; padding: 20px;
         }
 
-        .video-card {
-            background: transparent;
-            transition: transform 0.2s;
+        .video-card { cursor: pointer; transition: 0.2s; }
+        .video-card:hover { transform: scale(1.02); }
+        .video-card img { width: 100%; border-radius: 12px; aspect-ratio: 16/9; object-fit: cover; }
+        .video-title { font-size: 14px; font-weight: bold; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* СТРАНИЦА ПРОСМОТРА (Modal) */
+        #video-page {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+            z-index: 2000;
+            display: none; /* Скрыта по умолчанию */
+            overflow-y: auto;
         }
 
-        .video-card:hover {
-            transform: translateY(-5px);
+        .page-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
         }
 
-        .video-card iframe {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            border-radius: 12px;
-            border: none;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        .main-video { flex: 2; min-width: 600px; }
+        .main-video iframe { width: 100%; aspect-ratio: 16/9; border-radius: 12px; border: none; }
+        
+        .side-panel { flex: 1; min-width: 300px; }
+        .side-video {
+            display: flex; gap: 10px; margin-bottom: 12px; cursor: pointer;
         }
+        .side-video img { width: 120px; border-radius: 8px; }
+        .side-video-info { font-size: 13px; font-weight: 500; }
 
-        .video-info {
-            margin-top: 12px;
-        }
-
-        .video-title {
-            font-size: 15px;
-            font-weight: 600;
-            line-height: 1.3;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        /* Индикатор загрузки */
-        #loader {
-            display: none;
-            margin-top: 50px;
-            font-size: 18px;
-            color: #aaa;
+        .close-btn {
+            position: absolute; top: 20px; right: 20px;
+            background: #333; color: #fff; border: none;
+            padding: 10px 15px; border-radius: 50%; cursor: pointer; font-weight: bold;
         }
     </style>
 </head>
@@ -158,103 +102,104 @@
 
 <header>
     <div class="search-box">
-        <input type="text" id="query" placeholder="Введите запрос (например, Губка Боб)...">
+        <input type="text" id="query" placeholder="Поиск...">
         <button id="search-btn">🔍</button>
     </div>
-    
-    <div class="tabs">
-        <div class="tab active" data-q="Тренды">Главная</div>
-        <div class="tab" data-q="Мультики для детей">Мультики</div>
-        <div class="tab" data-q="Игровые стримы 2026">Игры</div>
-        <div class="tab" data-q="Программирование на HTML CSS">IT Уроки</div>
-        <div class="tab" data-q="ASMR Nature">Природа</div>
-        <div class="tab" data-q="Смешные коты">Юмор</div>
+    <div class="tabs" id="tabs-container">
+        <div class="tab active" data-q="Популярное">Главная</div>
+        <div class="tab" data-q="Мультики">Мультики</div>
+        <div class="tab" data-q="Игры">Игры</div>
+        <div class="tab" data-q="Программирование">IT</div>
     </div>
 </header>
 
-<div id="loader">Загружаем видео...</div>
 <main class="video-grid" id="grid"></main>
 
-<script>
-    // === КОНФИГУРАЦИЯ ===
-    const API_KEY = 'AIzaSyDW6a-8f1Q1lE2sJgq6-17R6WHHjXF15Z0'; // <--- ТВОЙ КЛЮЧ СЮДА
-    
-    const grid = document.getElementById('grid');
-    const input = document.getElementById('query');
-    const btn = document.getElementById('search-btn');
-    const loader = document.getElementById('loader');
-    const tabs = document.querySelectorAll('.tab');
-
-    // Функция запроса к YouTube API
-    async function searchVideos(query) {
-        if (!API_KEY || API_KEY === 'ВСТАВЬ_СВОЙ_КЛЮЧ_ЗДЕСЬ') {
-            alert('Сначала вставь свой API Key в код!');
-            return;
-        }
-
-        grid.innerHTML = '';
-        loader.style.display = 'block';
-
-        // URL запроса: ищем видео, которые можно встраивать (videoEmbeddable=true)
-        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=15&q=${encodeURIComponent(query)}&type=video&videoEmbeddable=true&key=${API_KEY}`;
-
-        try {
-            const response = await fetch(url);
-            const data = await response.json();
-
-            loader.style.display = 'none';
-
-            if (data.items && data.items.length > 0) {
-                data.items.forEach(item => {
-                    createVideoCard(item);
-                });
-            } else {
-                grid.innerHTML = '<p>Ничего не найдено или закончился лимит API.</p>';
-            }
-        } catch (error) {
-            loader.style.display = 'none';
-            console.error("Ошибка:", error);
-            grid.innerHTML = '<p>Произошла ошибка при загрузке данных.</p>';
-        }
-    }
-
-    // Создание карточки видео
-    function createVideoCard(item) {
-        const id = item.id.videoId;
-        const title = item.snippet.title;
-        
-        const card = document.createElement('div');
-        card.className = 'video-card';
-        card.innerHTML = `
-            <iframe src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>
-            <div class="video-info">
-                <div class="video-title">${title}</div>
+<div id="video-page">
+    <button class="close-btn" onclick="closeVideo()">✕</button>
+    <div class="page-content">
+        <div class="main-video">
+            <div id="player-container"></div>
+            <h1 id="view-title" style="font-size: 20px; margin-top: 15px;"></h1>
+        </div>
+        <div class="side-panel" id="side-grid">
+            <h3 style="margin-top: 0;">Похожие видео</h3>
             </div>
-        `;
-        grid.appendChild(card);
+    </div>
+</div>
+
+<script>
+    const API_KEY = 'AIzaSyDW6a-8f1Q1lE2sJgq6-17R6WHHjXF15Z0'; // Твой ключ от Google Cloud
+    const grid = document.getElementById('grid');
+    const videoPage = document.getElementById('video-page');
+    const sideGrid = document.getElementById('side-grid');
+
+    async function fetchData(query, isSide = false) {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=15&q=${encodeURIComponent(query)}&type=video&videoEmbeddable=true&key=${API_KEY}`;
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            return data.items || [];
+        } catch (e) { return []; }
     }
 
-    // Обработка кнопки поиска
-    btn.onclick = () => searchVideos(input.value);
+    async function loadMainGrid(query) {
+        const items = await fetchData(query);
+        grid.innerHTML = '';
+        items.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.innerHTML = `
+                <img src="${item.snippet.thumbnails.high.url}">
+                <div class="video-title">${item.snippet.title}</div>
+            `;
+            card.onclick = () => openVideo(item, items); // Передаем видео и список похожих
+            grid.appendChild(card);
+        });
+    }
 
-    // Поиск по Enter
-    input.onkeypress = (e) => {
-        if (e.key === 'Enter') searchVideos(input.value);
-    };
+    function openVideo(video, related) {
+        const id = video.id.videoId;
+        document.getElementById('player-container').innerHTML = `
+            <iframe src="https://www.youtube.com/embed/${id}?autoplay=1" allowfullscreen allow="autoplay"></iframe>
+        `;
+        document.getElementById('view-title').innerText = video.snippet.title;
+        
+        // Заполняем боковую панель
+        sideGrid.innerHTML = '<h3>Похожие видео</h3>';
+        related.forEach(item => {
+            if(item.id.videoId === id) return;
+            const div = document.createElement('div');
+            div.className = 'side-video';
+            div.innerHTML = `
+                <img src="${item.snippet.thumbnails.medium.url}">
+                <div class="side-video-info">${item.snippet.title}</div>
+            `;
+            div.onclick = () => openVideo(item, related);
+            sideGrid.appendChild(div);
+        });
 
-    // Обработка вкладок
-    tabs.forEach(tab => {
-        tab.onclick = () => {
-            tabs.forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            input.value = ''; // Очищаем поиск при клике на категорию
-            searchVideos(tab.dataset.q);
-        };
+        videoPage.style.display = 'block';
+        document.body.style.overflow = 'hidden'; // Запрещаем скролл основной страницы
+    }
+
+    function closeVideo() {
+        videoPage.style.display = 'none';
+        document.getElementById('player-container').innerHTML = ''; // Стоп видео
+        document.body.style.overflow = 'auto';
+    }
+
+    // Инициализация
+    document.getElementById('search-btn').onclick = () => loadMainGrid(document.getElementById('query').value);
+    document.querySelectorAll('.tab').forEach(t => {
+        t.onclick = () => {
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            t.classList.add('active');
+            loadMainGrid(t.dataset.q);
+        }
     });
 
-    // Первая загрузка
-    searchVideos('Интересные видео');
-
+    loadMainGrid('Интересное сегодня');
 </script>
 
 </body>
